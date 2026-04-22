@@ -4,7 +4,8 @@ import api from '../services/api';
 import BookCard from '../components/BookCard';
 import { SkeletonCard } from '../components/Spinner';
 import Icon from '../components/Icon';
-import { GENRES } from '../utils/helpers';
+import { GENRES, formatDate } from '../utils/helpers';
+import { useAuth } from '../context/AuthContext';
 
 const CATEGORY_ICONS = {
   'Fiction': 'bookOpen', 'Non-Fiction': 'list', 'Science & Technology': 'barChart',
@@ -18,19 +19,52 @@ const Home = () => {
   const [recentBooks, setRecentBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [genreFilter, setGenreFilter] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [myRentals, setMyRentals] = useState([]);
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     api.get('/books?limit=8&sort=newest')
       .then(res => setRecentBooks(res.data.books || []))
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, []);
+      
+    if (user) {
+      api.get('/transactions/me')
+        .then(res => {
+          const activeRentals = res.data.filter(t => t.buyer?._id === user._id && t.type === 'rental' && t.status === 'ongoing');
+          setMyRentals(activeRentals);
+        })
+        .catch(console.error);
+    }
+  }, [user]);
+
+  const handleCancelRental = async (txId) => {
+    if (window.confirm('Are you sure you want to cancel this rental request?')) {
+      try {
+        await api.put(`/transactions/${txId}/cancel`);
+        setMyRentals(prev => prev.filter(t => t._id !== txId));
+      } catch (e) {
+        console.error('Error cancelling rental', e);
+      }
+    }
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/listings?search=${encodeURIComponent(searchQuery.trim())}`);
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set('search', searchQuery.trim());
+    if (genreFilter) params.set('genre', genreFilter);
+    if (minPrice) params.set('minPrice', minPrice);
+    if (maxPrice) params.set('maxPrice', maxPrice);
+    
+    if (Array.from(params.keys()).length > 0) {
+      navigate(`/listings?${params.toString()}`);
+    } else {
+      navigate('/listings');
     }
   };
 
@@ -46,7 +80,7 @@ const Home = () => {
         <div style={{ position: 'absolute', top: -50, right: -50, width: 300, height: 300, background: 'rgba(245,158,11,0.1)', borderRadius: '50%' }} />
         <div style={{ position: 'absolute', bottom: -30, left: -30, width: 200, height: 200, background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }} />
 
-        <div className="max-w-4xl mx-auto text-center" style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', maxWidth: '896px', margin: '0 auto', textAlign: 'center' }}>
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
             background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)',
@@ -65,21 +99,51 @@ const Home = () => {
           </p>
 
           {/* Search Bar */}
-          <form onSubmit={handleSearch} style={{ maxWidth: 600, margin: '0 auto' }}>
-            <div style={{ display: 'flex', gap: 8, background: 'white', borderRadius: 16, padding: 6, boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+          <form onSubmit={handleSearch} style={{ maxWidth: 850, margin: '0 auto' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, background: 'white', borderRadius: 16, padding: 8, boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+              
+              <select 
+                value={genreFilter}
+                onChange={e => setGenreFilter(e.target.value)}
+                style={{ border: '1px solid #e2e8f0', outline: 'none', fontSize: 14, padding: '10px 14px', borderRadius: 12, color: '#475569', background: '#f8fafc', flex: '1 1 140px', minWidth: '120px' }}
+              >
+                <option value="">All Categories</option>
+                {GENRES.map(g => <option key={g} value={g}>{g}</option>)}
+              </select>
+
               <input
                 id="home-search"
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by book title or author..."
-                style={{ flex: 1, border: 'none', outline: 'none', fontSize: 15, padding: '10px 14px', borderRadius: 12, color: '#1e293b' }}
+                placeholder="Search title, author, category..."
+                style={{ flex: '2 1 200px', border: '1px solid #e2e8f0', outline: 'none', fontSize: 14, padding: '10px 14px', borderRadius: 12, color: '#1e293b', background: '#f8fafc' }}
               />
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '1 1 180px' }}>
+                <input
+                  type="number"
+                  value={minPrice}
+                  onChange={e => setMinPrice(e.target.value)}
+                  placeholder="Min ₹"
+                  style={{ width: '100%', border: '1px solid #e2e8f0', outline: 'none', fontSize: 14, padding: '10px 12px', borderRadius: 12, color: '#1e293b', background: '#f8fafc' }}
+                />
+                <span style={{ color: '#94a3b8' }}>-</span>
+                <input
+                  type="number"
+                  value={maxPrice}
+                  onChange={e => setMaxPrice(e.target.value)}
+                  placeholder="Max ₹"
+                  style={{ width: '100%', border: '1px solid #e2e8f0', outline: 'none', fontSize: 14, padding: '10px 12px', borderRadius: 12, color: '#1e293b', background: '#f8fafc' }}
+                />
+              </div>
+
               <button type="submit" style={{
                 background: 'linear-gradient(135deg, #1e3a5f, #2d5282)',
                 color: 'white', border: 'none', borderRadius: 12,
-                padding: '12px 28px', cursor: 'pointer', fontWeight: 700, fontSize: 15,
-                display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap'
+                padding: '12px 24px', cursor: 'pointer', fontWeight: 700, fontSize: 15,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, whiteSpace: 'nowrap',
+                flex: '1 1 120px'
               }}>
                 <Icon name="search" size={16} color="white" /> Search
               </button>
@@ -102,9 +166,44 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Renter Dashboard (Visible only if user has active rentals) */}
+      {user && myRentals.length > 0 && (
+        <section style={{ padding: '40px 24px', background: '#fef3c7' }}>
+          <div style={{ maxWidth: '1152px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: 24, fontWeight: 800, color: '#92400e', marginBottom: 16 }}>Current Rentals by You</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
+              {myRentals.map(tx => (
+                <div key={tx._id} style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #fcd34d', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
+                    <div style={{ width: 60, height: 80, borderRadius: 8, background: '#f1f5f9', overflow: 'hidden', flexShrink: 0 }}>
+                      {tx.book?.photos?.[0] ? <img src={tx.book.photos[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" /> : <div style={{ height:'100%', display:'flex', alignItems:'center', justifyContent:'center'}}><Icon name="bookOpen" size={24} color="#94a3b8"/></div>}
+                    </div>
+                    <div>
+                      <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1e293b', marginBottom: 4 }}>{tx.book?.title}</h3>
+                      <p style={{ fontSize: 13, color: '#64748b', marginBottom: 8 }}>from {tx.seller?.name}</p>
+                      <div style={{ fontSize: 12, color: '#059669', fontWeight: 600 }}>
+                        Started: {formatDate(tx.rentedOn)}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ marginTop: 'auto', display: 'flex', gap: 10 }}>
+                    <Link to={`/listings/${tx.book?._id}`} style={{ flex: 1, padding: '8px', textAlign: 'center', background: '#f1f5f9', color: '#1e3a5f', borderRadius: 8, textDecoration: 'none', fontSize: 13, fontWeight: 600 }}>
+                      View Details
+                    </Link>
+                    <button onClick={() => handleCancelRental(tx._id)} style={{ padding: '8px 16px', background: '#fef2f2', color: '#ef4444', border: '1px solid #fecaca', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>
+                      Cancel Rental
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* How It Works */}
       <section style={{ padding: '60px 24px', background: '#fff' }}>
-        <div className="max-w-6xl mx-auto">
+        <div style={{ maxWidth: '1152px', margin: '0 auto' }}>
           <h2 style={{ fontSize: 28, fontWeight: 800, color: '#1e293b', textAlign: 'center', marginBottom: 8 }}>How BookBridge Works</h2>
           <p style={{ color: '#64748b', textAlign: 'center', marginBottom: 40 }}>Simple, safe, and local — 3 easy steps</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 24 }}>
@@ -132,7 +231,7 @@ const Home = () => {
 
       {/* Browse by Category */}
       <section style={{ padding: '60px 24px', background: '#f8fafc' }}>
-        <div className="max-w-6xl mx-auto">
+        <div style={{ maxWidth: '1152px', margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
             <div>
               <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e293b' }}>Browse by Genre</h2>
@@ -167,7 +266,7 @@ const Home = () => {
 
       {/* Recent Listings */}
       <section style={{ padding: '60px 24px', background: 'white' }}>
-        <div className="max-w-6xl mx-auto">
+        <div style={{ maxWidth: '1152px', margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
             <div>
               <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e293b' }}>Recently Listed</h2>
@@ -211,7 +310,7 @@ const Home = () => {
 
       {/* CTA Banner */}
       <section style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', padding: '60px 24px', textAlign: 'center' }}>
-        <div className="max-w-2xl mx-auto">
+        <div style={{ maxWidth: '672px', margin: '0 auto' }}>
           <h2 style={{ fontSize: 28, fontWeight: 900, color: '#1e3a5f', marginBottom: 12 }}>
             Have books gathering dust?
           </h2>

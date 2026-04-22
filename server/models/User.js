@@ -59,6 +59,18 @@ const userSchema = new mongoose.Schema({
   isAdmin: {
     type: Boolean,
     default: false
+  },
+  walletBalance: {
+    type: Number,
+    default: 0
+  },
+  rentalsThisMonth: {
+    type: Number,
+    default: 0
+  },
+  lastRentalBonusMonth: {
+    type: String,
+    default: ''
   }
 }, {
   timestamps: true

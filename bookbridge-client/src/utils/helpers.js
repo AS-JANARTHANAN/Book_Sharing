@@ -94,9 +94,9 @@ export const renderStars = (score, size = 16) => {
 export const GENRES = [
   'Fiction', 'Non-Fiction', 'Science & Technology', 'Self-Help',
   'Biography', 'History', 'Romance', 'Mystery & Thriller',
-  'Fantasy & Sci-Fi', 'Children', 'Academic', 'Business',
+  'Fantasy & Sci-Fi', 'Sci-Fi', 'Children', 'Story Book', 'Academic', 'Business',
   'Health & Wellness', 'Religion & Spirituality', 'Arts & Photography',
-  'Travel', 'Comics & Graphic Novels', 'Other'
+  'Travel', 'Comics & Graphic Novels', 'Manga', 'Other'
 ];
 
 export const CONDITIONS = ['New', 'Like New', 'Good', 'Fair'];

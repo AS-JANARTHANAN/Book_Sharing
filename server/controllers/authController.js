@@ -48,6 +48,8 @@ exports.register = async (req, res) => {
         phone: user.phone,
         city: user.city,
         pincode: user.pincode,
+        walletBalance: user.walletBalance,
+        rentalsThisMonth: user.rentalsThisMonth,
         trustScore: user.trustScore,
         isAdmin: user.isAdmin,
         createdAt: user.createdAt
@@ -90,6 +92,8 @@ exports.login = async (req, res) => {
         phone: user.phone,
         city: user.city,
         pincode: user.pincode,
+        walletBalance: user.walletBalance,
+        rentalsThisMonth: user.rentalsThisMonth,
         trustScore: user.trustScore,
         isAdmin: user.isAdmin,
         createdAt: user.createdAt
@@ -112,6 +116,8 @@ exports.getMe = async (req, res) => {
       phone: req.user.phone,
       city: req.user.city,
       pincode: req.user.pincode,
+      walletBalance: req.user.walletBalance,
+      rentalsThisMonth: req.user.rentalsThisMonth,
       trustScore: req.user.trustScore,
       totalRatings: req.user.totalRatings,
       isAdmin: req.user.isAdmin,

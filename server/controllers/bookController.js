@@ -20,7 +20,8 @@ exports.getBooks = async (req, res) => {
     if (search && search.trim()) {
       query.$or = [
         { title: { $regex: search.trim(), $options: 'i' } },
-        { author: { $regex: search.trim(), $options: 'i' } }
+        { author: { $regex: search.trim(), $options: 'i' } },
+        { genre: { $regex: search.trim(), $options: 'i' } }
       ];
     }
 

@@ -1,6 +1,8 @@
 const Transaction = require('../models/Transaction');
 const Book = require('../models/Book');
 
+const User = require('../models/User');
+
 // @desc  Create a transaction
 // @route POST /api/transactions
 exports.createTransaction = async (req, res) => {
@@ -33,15 +35,67 @@ exports.createTransaction = async (req, res) => {
     else if (type === 'swap') book.status = 'swapped';
     await book.save();
 
+    // --- Wallet Logic ---
+    const buyer = await User.findById(req.user._id);
+    const seller = await User.findById(book.seller);
+    let cashback = 0;
+    
+    if (amount && amount > 0) {
+      cashback = amount * 0.02;
+      buyer.walletBalance += cashback;
+      await buyer.save();
+    }
+
+    if (type === 'rental') {
+      const currentMonth = new Date().toISOString().slice(0, 7); // 'YYYY-MM'
+      if (seller.lastRentalBonusMonth !== currentMonth) {
+        seller.rentalsThisMonth = 0;
+        seller.lastRentalBonusMonth = currentMonth;
+      }
+      seller.rentalsThisMonth += 1;
+      
+      if (seller.rentalsThisMonth === 10) {
+        seller.walletBalance += 100;
+      }
+      await seller.save();
+    }
+    // --------------------
+
     await transaction.populate([
       { path: 'buyer', select: 'name email' },
       { path: 'seller', select: 'name email' },
       { path: 'book', select: 'title author photos' }
     ]);
 
-    res.status(201).json({ message: 'Transaction created.', transaction });
+    res.status(201).json({ message: 'Transaction created.', transaction, cashback });
   } catch (error) {
     console.error('createTransaction error:', error);
+    res.status(500).json({ message: 'Server error.' });
+  }
+};
+
+// @desc  Cancel a rental transaction
+// @route PUT /api/transactions/:id/cancel
+exports.cancelRental = async (req, res) => {
+  try {
+    const transaction = await Transaction.findById(req.params.id);
+    if (!transaction) return res.status(404).json({ message: 'Transaction not found.' });
+    if (transaction.type !== 'rental') return res.status(400).json({ message: 'Only rentals can be cancelled.' });
+    if (transaction.status !== 'ongoing') return res.status(400).json({ message: 'Transaction is already completed.' });
+    
+    if (transaction.buyer.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to cancel this rental.' });
+    }
+
+    transaction.cancellationRequested = true;
+    transaction.cancelledOn = new Date();
+    transaction.status = 'completed'; 
+    await transaction.save();
+
+    await Book.findByIdAndUpdate(transaction.book, { status: 'available' });
+
+    res.json({ message: 'Rental cancelled successfully.', transaction });
+  } catch (error) {
     res.status(500).json({ message: 'Server error.' });
   }
 };

@@ -45,6 +45,14 @@ const transactionSchema = new mongoose.Schema({
   notes: {
     type: String,
     default: ''
+  },
+  cancellationRequested: {
+    type: Boolean,
+    default: false
+  },
+  cancelledOn: {
+    type: Date,
+    default: null
   }
 }, {
   timestamps: true

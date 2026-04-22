@@ -16,6 +16,9 @@ import Wishlist from './pages/Wishlist';
 import Transactions from './pages/Transactions';
 import SwapOffers from './pages/SwapOffers';
 import Admin from './pages/Admin';
+import Checkout from './pages/Checkout';
+import PaymentSuccess from './pages/PaymentSuccess';
+import ListerDashboard from './pages/ListerDashboard';
 
 // Protected Route wrapper
 const ProtectedRoute = ({ children }) => {
@@ -50,6 +53,9 @@ function AppInner() {
         <Route path="/wishlist" element={<ProtectedRoute><Wishlist addToast={addToast} /></ProtectedRoute>} />
         <Route path="/my-transactions" element={<ProtectedRoute><Transactions addToast={addToast} /></ProtectedRoute>} />
         <Route path="/swap" element={<ProtectedRoute><SwapOffers addToast={addToast} /></ProtectedRoute>} />
+        <Route path="/checkout/:id" element={<ProtectedRoute><Checkout addToast={addToast} /></ProtectedRoute>} />
+        <Route path="/payment-success" element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
+        <Route path="/lister-dashboard" element={<ProtectedRoute><ListerDashboard addToast={addToast} /></ProtectedRoute>} />
         <Route path="/admin" element={<AdminRoute><Admin addToast={addToast} /></AdminRoute>} />
 
         {/* 404 */}

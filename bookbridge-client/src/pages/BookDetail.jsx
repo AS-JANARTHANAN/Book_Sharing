@@ -216,27 +216,29 @@ const BookDetail = ({ addToast }) => {
                   )}
                 </div>
                 {!isOwner && book.status === 'available' && (
-                  showPhone ? (
-                    <div style={{
-                      background: '#d1fae5', border: '1px solid #a7f3d0', borderRadius: 10,
-                      padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8,
-                      fontSize: 16, fontWeight: 700, color: '#065f46'
-                    }}>
-                      <Icon name="phone" size={18} color="#065f46" />
-                      {book.seller.phone || 'Phone not available'}
-                    </div>
-                  ) : (
+                  <div style={{ display: 'flex', gap: 10 }}>
                     <button onClick={() => {
                       if (!user) { addToast?.('Login to contact seller', 'warning'); return; }
                       setShowPhone(true);
                     }} style={{
-                      width: '100%', background: '#1e3a5f', color: 'white', border: 'none',
+                      flex: 1, background: 'white', color: '#1e3a5f', border: '2px solid #1e3a5f',
                       padding: '12px', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 14,
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8
                     }}>
-                      <Icon name="phone" size={16} color="white" /> Contact Seller
+                      <Icon name="phone" size={16} color="#1e3a5f" /> Contact
                     </button>
-                  )
+
+                    <button onClick={() => {
+                      if (!user) { addToast?.('Login to checkout', 'warning'); navigate('/login'); return; }
+                      navigate(`/checkout/${book._id}`);
+                    }} style={{
+                      flex: 2, background: '#10b981', color: 'white', border: 'none',
+                      padding: '12px', borderRadius: 10, cursor: 'pointer', fontWeight: 800, fontSize: 14,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8
+                    }}>
+                      <Icon name="checkCircle" size={16} color="white" /> {book.listingType === 'swap' ? 'Request Swap' : book.listingType === 'rent' ? 'Rent Now' : 'Buy / Rent Now'}
+                    </button>
+                  </div>
                 )}
               </div>
             )}

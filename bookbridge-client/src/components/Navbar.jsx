@@ -21,7 +21,7 @@ const Navbar = () => {
       boxShadow: '0 2px 20px rgba(30,58,95,0.3)',
       position: 'sticky', top: 0, zIndex: 1000
     }}>
-      <div className="max-w-7xl mx-auto px-4">
+      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 16px' }}>
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2" style={{ textDecoration: 'none' }}>
@@ -77,6 +77,10 @@ const Navbar = () => {
                     borderRadius: 10, padding: '6px 12px', color: 'white', cursor: 'pointer', fontSize: 14
                   }}
                 >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(16, 185, 129, 0.2)', padding: '2px 8px', borderRadius: 20, color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginRight: 8 }}>
+                    <Icon name="briefcase" size={12} color="#a7f3d0" />
+                    ₹{user.walletBalance?.toFixed(2) || '0.00'}
+                  </div>
                   <div style={{
                     width: 28, height: 28, background: '#f59e0b', borderRadius: '50%',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -100,6 +104,7 @@ const Navbar = () => {
                     </div>
                     {[
                       { to: '/profile/me', label: 'My Profile', icon: 'user' },
+                      { to: '/lister-dashboard', label: 'Lister Dashboard', icon: 'list' },
                       { to: '/sell', label: 'List a Book', icon: 'plus' },
                       { to: '/wishlist', label: 'Wishlist', icon: 'heart' },
                       { to: '/my-transactions', label: 'Transactions', icon: 'list' },
@@ -156,6 +161,7 @@ const Navbar = () => {
               { to: '/listings', label: 'Browse Books', icon: 'search' },
               ...(user ? [
                 { to: '/sell', label: 'List a Book', icon: 'plus' },
+                { to: '/lister-dashboard', label: 'Lister Dashboard', icon: 'list' },
                 { to: '/wishlist', label: 'Wishlist', icon: 'heart' },
                 { to: '/profile/me', label: 'My Profile', icon: 'user' },
                 { to: '/my-transactions', label: 'Transactions', icon: 'list' },
